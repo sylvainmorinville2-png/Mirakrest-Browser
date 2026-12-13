@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirakest Interactive QA &amp; Security Lab</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --card: #132035;
+      --border: #263b5e;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16,185,129,0.18);
+      color: var(--emerald);
+      border: 1px solid rgba(16,185,129,0.4);
+    }
+    h1 { font-size: 20px; margin: 8px 0 4px; }
+    p.sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 15px;
+      margin: 0 0 8px;
+      color: var(--cyan);
+    }
+    video {
+      width: 100%;
+      max-height: 220px;
+      background: #050911;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      background: var(--emerald);
+      color: #022c1e;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #1e3250;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.warn {
+      background: var(--amber);
+      color: #291600;
+    }
+    pre {
+      background: #070d17;
+      border: 1px solid #1d2e4a;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      color: #a7f3d0;
+      margin: 10px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #08101d;
+      color: var(--text);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <span class="badge">SECURE CONTEXT 127.0.0.1</span>
+  <h1>Mirakest Browser Live Test Lab</h1>
+  <p class="sub">Test Chamera virtual camera feeds, Antidetect tripwires, DevTools DOM/Network/GraphQL, and DOM Sink monitors in real time.</p>
+
+  <!-- 1. Chamera Live WebRTC getUserMedia Test -->
+  <div class="card" id="chamera-card">
+    <h2>1. Chamera (ChameleonCam) getUserMedia Feed</h2>
+    <video id="camPreview" autoplay playsinline muted></video>
+    <div class="row">
+      <button onclick="startCamera('user')">Start Front (Selfie)</button>
+      <button onclick="startCamera('environment')">Start Rear (QR / Doc Scan)</button>
+      <button class="secondary" onclick="inspectDevices()">Enumerate Devices &amp; Track Settings</button>
+      <button class="warn" onclick="verifyChameraStealthAndLock()">Verify Exclusive Lock &amp; Host Match</button>
+      <button class="secondary" onclick="stopCamera()">Stop Stream</button>
+    </div>
+    <pre id="camOutput">Tap "Start Live Camera Feed" to request navigator.mediaDevices.getUserMedia({ video: true, audio: true }).</pre>
+  </div>
+
+  <!-- 2. Fingerprint & Antidetect Probe -->
+  <div class="card" id="fp-card">
+    <h2>2. Antidetect &amp; Fingerprinter Tripwire Probe</h2>
+    <p class="sub" style="margin-bottom:6px">Executes Canvas, WebGL, AudioContext, Navigator &amp; Sensor reads to verify profile spoofing and tripwire alerts.</p>
+    <div class="row">
+      <button class="warn" onclick="runFingerprintProbe()">Run High-Entropy Fingerprint Probe</button>
+    </div>
+    <pre id="fpOutput">Ready to probe browser identity metrics.</pre>
+  </div>
+
+  <!-- 3. Network, GraphQL, postMessage & Storage -->
+  <div class="card" id="net-card">
+    <h2>3. GraphQL, REST Echo, postMessage &amp; Storage</h2>
+    <div class="row">
+      <button onclick="sendGraphQl()">Send GraphQL Query</button>
+      <button class="secondary" onclick="sendRestEcho()">Send REST Echo</button>
+      <button class="secondary" onclick="emitPostMessage()">Emit postMessage</button>
+      <button class="secondary" onclick="seedStorage()">Seed LocalStorage</button>
+    </div>
+    <pre id="netOutput">Trigger network or messaging telemetry and inspect it in the DevTools / Pentest drawers below.</pre>
+  </div>
+
+  <!-- 4. DOM Sink Taint Monitor Sandbox -->
+  <div class="card" id="sink-card">
+    <h2>4. DOM Sink Taint Tracer Sandbox</h2>
+    <input type="text" id="canaryInput" value="CHAMELEON_CANARY_7X" aria-label="Canary string" />
+    <div class="row">
+      <button class="warn" onclick="triggerDomSink()">Write Canary to innerHTML Sink</button>
+    </div>
+    <div id="sinkTarget" style="margin-top:8px;font-size:12px;color:#94a3b8;">Sink output area</div>
+  </div>
+
+  <!-- 5. Forms, Date Pickers, Dropdowns & CAPTCHA Readiness Check -->
+  <div class="card" id="forms-compat-card">
+    <h2>5. Forms, Date Pickers, Dropdowns &amp; CAPTCHA Readiness</h2>
+    <p class="sub" style="margin-bottom:8px">Verify native Android Date/Time pickers, HTML &lt;select&gt; dropdown menus, and native-code masking needed by reCAPTCHA / Turnstile.</p>
+    <div class="row">
+      <label style="font-size:12px;flex:1;min-width:130px;">Date Input
+        <input type="date" id="labDate" value="2026-12-12" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:#08101d;color:var(--text);margin-top:4px;" />
+      </label>
+      <label style="font-size:12px;flex:1;min-width:130px;">Time Input
+        <input type="time" id="labTime" value="14:30" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:#08101d;color:var(--text);margin-top:4px;" />
+      </label>
+    </div>
+    <div class="row">
+      <label style="font-size:12px;width:100%;">Country / Application Dropdown
+        <select id="labSelect" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:#08101d;color:var(--text);margin-top:4px;">
+          <option value="us">United States</option>
+          <option value="ca">Canada</option>
+          <option value="gb">United Kingdom</option>
+          <option value="de">Germany</option>
+          <option value="jp">Japan</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button onclick="runCompatHealthCheck()">Run CAPTCHA &amp; Native-Code Check</button>
+      <button class="secondary" onclick="alert('Native alert() dialog works!')">Test Alert</button>
+      <button class="secondary" onclick="document.getElementById('compatOutput').textContent='Confirm result: '+confirm('Confirm dialog test?')">Test Confirm</button>
+    </div>
+    <pre id="compatOutput">Tap Date/Time/Dropdown above or run the CAPTCHA readiness check.</pre>
+  </div>
+
+  <form action="/api/echo" method="POST" style="display:none">
+    <input type="hidden" name="csrf_demo_token" value="cham_hidden_99812" />
+  </form>
+
+  <script src="/testlab/app.min.js"></script>
+  <script>
+    function runCompatHealthCheck() {
+      const c = document.createElement('canvas');
+      c.width = 40; c.height = 20;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(0, 0, 40, 20);
+      const beforePx = ctx.getImageData(0, 0, 1, 1).data[0];
+      c.toDataURL();
+      const afterPx = ctx.getImageData(0, 0, 1, 1).data[0];
+      const metrics = ctx.measureText('Check');
+      const report = {
+        webdriverFalse: navigator.webdriver === false,
+        nativeToStringToDataUrl: HTMLCanvasElement.prototype.toDataURL.toString().includes('[native code]'),
+        nativeToStringPerfNow: performance.now.toString().includes('[native code]'),
+        nonDestructiveToDataUrl: beforePx === afterPx,
+        textMetricsPrototypeIntact: typeof metrics.actualBoundingBoxAscent === 'number',
+        noEnumerableChameleonGlobal: !Object.keys(window).some(k => k.includes('CHAMELEON')),
+        dateValue: document.getElementById('labDate').value,
+        timeValue: document.getElementById('labTime').value,
+        selectValue: document.getElementById('labSelect').value
+      };
+      document.getElementById('compatOutput').textContent = JSON.stringify(report, null, 2);
+    }
+    let activeStream = null;
+
+    async function startCamera(requestedFacing) {
+      const out = document.getElementById('camOutput');
+      const facing = requestedFacing || 'user';
+      try {
+        if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: facing } },
+          audio: true
+        });
+        const video = document.getElementById('camPreview');
+        video.srcObject = activeStream;
+        const vTrack = activeStream.getVideoTracks()[0];
+        const settings = vTrack ? vTrack.getSettings() : {};
+        out.textContent = 'Stream Active (' + facing.toUpperCase() + ')!\nTrack Label: ' + (vTrack && vTrack.label) +
+          '\nSettings: ' + JSON.stringify(settings, null, 2);
+        console.info('[TestLab] Chamera stream connected:', facing, vTrack && vTrack.label);
+      } catch (err) {
+        out.textContent = 'getUserMedia error: ' + err.message;
+        console.error('[TestLab] getUserMedia error:', err);
+      }
+    }
+
+    async function inspectDevices() {
+      const out = document.getElementById('camOutput');
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const vTrack = activeStream && activeStream.getVideoTracks()[0];
+      out.textContent = 'Devices:\n' + JSON.stringify(devices, null, 2) +
+        (vTrack ? '\n\nCapabilities:\n' + JSON.stringify(vTrack.getCapabilities ? vTrack.getCapabilities() : {}, null, 2) : '');
+    }
+
+    async function verifyChameraStealthAndLock() {
+      const out = document.getElementById('camOutput');
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        const hasTelltaleId = devices.some(d =>
+          (d.deviceId || '').toLowerCase().includes('chamera') ||
+          (d.groupId || '').toLowerCase().includes('chamera') ||
+          (d.label || '').toLowerCase().includes('chamera')
+        );
+        const testStream = activeStream || await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
+        });
+        activeStream = testStream;
+        document.getElementById('camPreview').srcObject = testStream;
+        const vTrack = testStream.getVideoTracks()[0];
+        const caps = vTrack.getCapabilities ? vTrack.getCapabilities() : {};
+        await vTrack.applyConstraints({ width: 640, height: 480, frameRate: 24 });
+        const afterApply = vTrack.getSettings();
+        const cloned = vTrack.clone();
+        const clonedSettings = cloned.getSettings();
+        cloned.stop();
+        const report = {
+          exclusiveSingleCameraOnly: videoInputs.length === 1,
+          videoInputCount: videoInputs.length,
+          cameraLabel: videoInputs[0] ? videoInputs[0].label : 'none',
+          zeroTelltaleChameraStrings: !hasTelltaleId,
+          nativeMaskedGetSettings: vTrack.getSettings.toString().includes('[native code]'),
+          nativeMaskedApplyConstraints: vTrack.applyConstraints.toString().includes('[native code]'),
+          applyConstraintsHonored: afterApply.width === 640 && afterApply.height === 480,
+          clonedTrackMatchesHost: clonedSettings.deviceId === afterApply.deviceId && cloned.label === vTrack.label,
+          hostCapabilities: caps
+        };
+        out.textContent = 'Chamera Host-Match & Exclusive Lock Audit:\n' + JSON.stringify(report, null, 2);
+      } catch (err) {
+        out.textContent = 'Verification error: ' + err.message;
+      }
+    }
+
+    function stopCamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      document.getElementById('camPreview').srcObject = null;
+      document.getElementById('camOutput').textContent = 'Stream stopped.';
+    }
+
+    async function runFingerprintProbe() {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 40;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#10b981';
+      ctx.font = '14px monospace';
+      const fontWidth = ctx.measureText('ChameleonProbe_2026').width;
+      ctx.fillText('ChameleonProbe_2026', 8, 24);
+      const dataUrl = c.toDataURL();
+
+      const glCanvas = document.createElement('canvas');
+      const gl = glCanvas.getContext('webgl');
+      let vendor = 'n/a', renderer = 'n/a';
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+        renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      }
+
+      let webgpu = 'unavailable';
+      try {
+        if (navigator.gpu && navigator.gpu.requestAdapter) {
+          const ad = await navigator.gpu.requestAdapter();
+          if (ad) {
+            const info = ad.info || (ad.requestAdapterInfo ? await ad.requestAdapterInfo() : {});
+            webgpu = (info.vendor || '') + ' / ' + (info.architecture || '') + ' (maxTex2D=' + (ad.limits && ad.limits.maxTextureDimension2D) + ')';
+          }
+        }
+      } catch (_) {}
+
+      let batterySummary = 'n/a';
+      try {
+        if (navigator.getBattery) {
+          const b = await navigator.getBattery();
+          batterySummary = Math.round(b.level * 100) + '% ' + (b.charging ? '(charging)' : '(discharging)');
+        }
+      } catch (_) {}
+
+      let audioSample = 'n/a';
+      try {
+        const AudioCtx = window.OfflineAudioContext || window.AudioContext;
+        if (AudioCtx) {
+          const actx = new OfflineAudioContext(1, 256, 44100);
+          const buf = actx.createBuffer(1, 32, 44100);
+          audioSample = buf.getChannelData(0)[0].toFixed(7);
+        }
+      } catch (_) {}
+
+      const t0 = performance.now();
+      const t1 = performance.now();
+      const conn = navigator.connection || {};
+
+      const summary = {
+        userAgent: navigator.userAgent,
+        platform: navigator.platform,
+        screen: screen.width + 'x' + screen.height + ' (avail ' + screen.availWidth + 'x' + screen.availHeight + ')',
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone + ' (offset ' + new Date().getTimezoneOffset() + 'm)',
+        cores: navigator.hardwareConcurrency,
+        memoryGb: navigator.deviceMemory,
+        dpr: window.devicePixelRatio,
+        webglVendor: vendor,
+        webglRenderer: renderer,
+        webgpuAdapter: webgpu,
+        networkRadio: (conn.type || 'n/a') + ' / ' + (conn.effectiveType || 'n/a') + ' / rtt=' + (conn.rtt || 0) + 'ms',
+        livingBattery: batterySummary,
+        fontMeasureWidth: Number(fontWidth.toFixed(3)),
+        timingDeltaMs: Number((t1 - t0).toFixed(4)),
+        canvasHashTail: dataUrl.slice(-24),
+        audioSample0: audioSample
+      };
+      document.getElementById('fpOutput').textContent = JSON.stringify(summary, null, 2);
+      console.warn('[TestLab] Completed next-gen fingerprint probe', summary);
+    }
+
+    async function sendGraphQl() {
+      const payload = {
+        operationName: 'GetDeveloperTelemetry',
+        query: 'query GetDeveloperTelemetry($env: String!) { viewer { role containerIsolated chameraReady } }',
+        variables: { env: 'mobile-gecko' }
+      };
+      const r = await fetch('/api/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await r.json();
+      document.getElementById('netOutput').textContent = 'GraphQL Response:\n' + JSON.stringify(json, null, 2);
+    }
+
+    async function sendRestEcho() {
+      const r = await fetch('/api/echo?probe=chameleon_1&mode=audit');
+      const json = await r.json();
+      document.getElementById('netOutput').textContent = 'REST Echo:\n' + JSON.stringify(json, null, 2);
+    }
+
+    function emitPostMessage() {
+      window.postMessage({ type: 'CHAMELEON_AUTH_SYNC', nonce: 'nx_' + Date.now(), scope: 'dev-audit' }, '*');
+      document.getElementById('netOutput').textContent = 'Dispatched window.postMessage event!';
+    }
+
+    function seedStorage() {
+      localStorage.setItem('chameleon_feature_flags', JSON.stringify({ chamera: true, intercept: 'ready' }));
+      localStorage.setItem('qa_api_endpoint', '/api/v2/internal/telemetry');
+      sessionStorage.setItem('tab_trace_id', 'tr_' + Math.floor(Math.random() * 99999));
+      document.cookie = 'client_theme=obsidian_emerald; path=/; SameSite=Lax';
+      document.getElementById('netOutput').textContent = 'Seeded localStorage, sessionStorage, and document.cookie.';
+    }
+
+    function triggerDomSink() {
+      const val = document.getElementById('canaryInput').value;
+      document.getElementById('sinkTarget').innerHTML = '<span>Rendered value: <b>' + val + '</b></span>';
+    }
+
+    // Seed initial storage key on load
+    seedStorage();
+  </script>
+</body>
+</html>

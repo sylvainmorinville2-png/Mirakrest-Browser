@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Mirakest Browser</string>
+    <string name="omnibox_hint">Search or enter URL…</string>
+    <string name="cd_security_badge">Page security grade</string>
+    <string name="cd_active_profile">Active container profile</string>
+    <string name="cd_tab_switcher">Switch tabs</string>
+    <string name="cd_browser_menu">Browser options</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_navigate_forward">Navigate forward</string>
+    <string name="cd_reload_page">Reload page</string>
+    <string name="cd_home_tab">Return to New Tab dashboard</string>
+    <string name="cd_hero_banner">Mirakest Browser emblem banner</string>
+    <string name="cd_mirakest_logo">Mirakest Browser logo</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_profiles">Antidetect</string>
+    <string name="nav_devtools">DevTools</string>
+    <string name="nav_pentest">Pentest</string>
+    <string name="nav_chamera">Chamera</string>
+    <string name="newtab_headline">Mirakest Privacy &amp; Engineering Suite</string>
+    <string name="newtab_subtitle">Isolated containers, live DOM/Network telemetry, authorized audit tools, and Chamera MediaStream synthesis.</string>
+    <string name="btn_open_test_lab">Launch Interactive Test Lab</string>
+    <string name="chamera_title">Chamera Virtual MediaStream</string>
+    <string name="chamera_pip_label">CHAMERA LIVE</string>
+    <string name="intercept_active_label">INTERCEPT PAUSED</string>
+</resources>

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 2,
+  "name": "Chameleon Telemetry, Antidetect & Chamera Bridge",
+  "version": "1.0.0",
+  "description": "Privileged GeckoView bridge for profile isolation, DevTools, security auditing, and Chamera virtual MediaStream.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chameleon@aistudio.dev"
+    }
+  },
+  "permissions": [
+    "geckoViewAddons",
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "webRequest",
+    "webRequestBlocking",
+    "webRequestAuthProvider",
+    "proxy",
+    "cookies",
+    "storage",
+    "tabs",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

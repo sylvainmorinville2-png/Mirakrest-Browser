@@ -1,0 +1,6 @@
+{
+  "name": "Mirakest Browser",
+  "description": "Mirakest Browser — Gecko-based mobile privacy, antidetect, developer, and web security testing browser with isolated profiles and Chamera virtual media stream studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
